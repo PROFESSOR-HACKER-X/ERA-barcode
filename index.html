@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barcode Generator — ERA TECH TOOLS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#d9d9d9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+.back{display:inline-block;color:#c0c0c0;text-decoration:none;font-size:14px;margin-bottom:12px}
+h1{font-size:22px;color:#f0f0f0;margin-bottom:4px}
+.sub{color:#8a8a8a;font-size:13px;margin-bottom:16px}
+.card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:14px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+input{width:100%;background:#1a1a1a;border:1px solid #333;border-radius:10px;color:#eee;padding:12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#c0c0c0;box-shadow:0 0 0 3px rgba(192,192,192,.15)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 30%;background:#c0c0c0;color:#000;border:none;border-radius:10px;font-weight:700;font-size:14px;min-height:44px;padding:10px 8px;cursor:pointer;transition:transform .1s;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:#222;color:#d9d9d9;border:1px solid #3a3a3a}
+.btn.on{background:#c0c0c0;color:#000;border-color:#c0c0c0}
+.btn:disabled{opacity:.5}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px}
+.mut{color:#8a8a8a;font-size:13px}
+.item{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:12px;margin-bottom:10px;animation:fadeUp .3s ease both}
+.item h3{font-size:15px;color:#f0f0f0;margin-bottom:2px}
+.item p{font-size:13px;color:#b5b5b5;line-height:1.5}
+.item a{color:#c0c0c0}
+.tag{display:inline-block;background:#222;border:1px solid #3a3a3a;border-radius:20px;padding:2px 10px;font-size:11px;color:#c0c0c0;margin:4px 2px 0 0}
+code{background:#0d0d0d;border:1px solid #2a2a2a;border-radius:6px;padding:2px 7px;font-size:12px;color:#e8e8e8}
+img.thumb{width:100%;border-radius:8px;border:1px solid #2a2a2a;display:block;margin-bottom:8px}
+img.av{width:64px;height:64px;border-radius:50%;border:2px solid #3a3a3a}
+.big{font-size:34px;color:#f0f0f0;font-weight:700}
+footer{text-align:center;margin-top:22px;padding-bottom:10px}
+.brand{color:#8a8a8a;font-size:12px;line-height:1.7;margin-bottom:12px}
+.ch-btn{display:inline-flex;align-items:center;justify-content:center;background:#c0c0c0;color:#000;font-weight:700;padding:13px 22px;border-radius:10px;min-height:48px;text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to Tools</a>
+<h1>Barcode Generator</h1>
+<div class="sub">Turn any text or number into a scannable Code 39 barcode image.</div>
+<div class="card">
+<input id="txt" type="text" placeholder="Text or number, e.g. ERA-2026-001">
+<div class="btnrow">
+<button class="btn" id="go">Make Barcode</button>
+<button class="btn dark" id="dl">Download PNG</button>
+</div>
+<div class="err" id="err"></div>
+<div id="res" style="margin-top:12px;text-align:center"></div>
+<p class="mut" style="margin-top:8px">Code 39 format. Letters A-Z, numbers 0-9 and - . $ / + % and space. Made on your phone, nothing is uploaded.</p>
+</div>
+<footer>
+<div class="brand">DEVELOPER : PROFESSOR | PARI<br>TEAM : ERA | FAMILY</div>
+<a class="ch-btn" href="https://whatsapp.com/channel/0029VbBGjOwHLHQS9vUIIl27" target="_blank" rel="noopener">★ Join WhatsApp Channel</a>
+</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(n){n=Number(n||0);if(n>=1000000)return (n/1000000).toFixed(1)+'M';if(n>=1000)return (n/1000).toFixed(1)+'K';return ''+n;}
+var CODE39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','$':'nwnwnwnnn','/':'nwnwnnnwn','+':'nwnnnwnwn','%':'nnnwnwnwn','*':'nwnnwnwnn'};
+var lastCanvas=null;
+function make(){
+var t=$('txt').value.trim().toUpperCase();
+$('err').textContent='';$('res').innerHTML='';lastCanvas=null;
+if(!t){$('err').textContent='Type some text or a number first.';return;}
+if(t.length>40){$('err').textContent='Keep it to 40 characters or less.';return;}
+for(var i=0;i<t.length;i++){if(!CODE39[t[i]]){$('err').textContent='Character "'+t[i]+'" is not supported in Code 39. Use A-Z, 0-9, - . $ / + % or space.';return;}}
+var full='*'+t+'*',narrow=2,wide=5,gap=narrow,height=90,quiet=20;
+var w=quiet*2;
+full.split('').forEach(function(ch){CODE39[ch].split('').forEach(function(e){w+=(e==='w'?wide:narrow);});w+=gap;});
+var cv=document.createElement('canvas');cv.width=w;cv.height=height+34;
+var ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000000';
+var x=quiet;
+full.split('').forEach(function(ch){
+CODE39[ch].split('').forEach(function(e,idx){
+var bw=e==='w'?wide:narrow;
+if(idx%2===0)ctx.fillRect(x,8,bw,height);
+x+=bw;
+});
+x+=gap;
+});
+ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText(t,cv.width/2,height+28);
+cv.style.width='100%';cv.style.maxWidth='520px';cv.style.borderRadius='8px';
+$('res').appendChild(cv);
+var p=document.createElement('p');p.className='mut';p.style.marginTop='8px';p.textContent='Code 39 barcode for: '+t;
+$('res').appendChild(p);
+lastCanvas=cv;
+}
+function dl(){
+if(!lastCanvas){$('err').textContent='Make the barcode first, then download.';return;}
+var a=document.createElement('a');a.href=lastCanvas.toDataURL('image/png');a.download='barcode.png';
+document.body.appendChild(a);a.click();a.remove();
+}
+$('go').addEventListener('click',make);
+$('dl').addEventListener('click',dl);
+$('txt').addEventListener('keydown',function(e){if(e.key==='Enter')make();});
+
+</script>
+</body>
+</html>
